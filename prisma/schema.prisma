@@ -1,0 +1,121 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// We need a User model to own the leads
+model User {
+  email     String   @unique
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  // A user can own many buyers
+  buyers    Buyer[]
+  // A user can make many changes
+  changes   BuyerHistory[]
+}
+
+model Buyer {
+  id           String   @id @default(uuid())
+  fullName     String
+  email        String? // The '?' makes this field optional
+  phone        String
+  city         City
+  propertyType PropertyType
+  bhk          BHK? // Optional, for non-residential
+  purpose      Purpose
+  budgetMin    Int?
+  budgetMax    Int?
+  timeline     Timeline
+  source       Source
+  status       Status   @default(New)
+  notes        String?
+  tags         String[] @default([]) // An array of strings
+
+  ownerId      String
+  // This creates a relationship to the User model
+  owner        User     @relation(fields: [ownerId], references: [id])
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt // Automatically updates on change
+
+  // A buyer can have many history entries
+  history      BuyerHistory[]
+}
+
+model BuyerHistory {
+  id        String   @id @default(uuid())
+  buyerId   String
+  // This creates a relationship to the Buyer model
+  buyer     Buyer    @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+
+  changedById String
+  // This creates a relationship to the User model
+  changedBy User     @relation(fields: [changedById], references: [id])
+  changedAt DateTime @default(now())
+  diff      Json // Stores the JSON object of what changed
+}
+
+// --- ENUMS ---
+// Enums define a set of allowed values for a field.
+
+enum City {
+  Chandigarh
+  Mohali
+  Zirakpur
+  Panchkula
+  Other
+}
+
+enum PropertyType {
+  Apartment
+  Villa
+  Plot
+  Office
+  Retail
+}
+
+enum BHK {
+  One
+  Two
+  Three
+  Four
+  Studio
+}
+
+enum Purpose {
+  Buy
+  Rent
+}
+
+enum Timeline {
+  Immediate // Renamed "0-3m" to be a valid identifier
+  ThreeToSixMonths
+  MoreThanSixMonths
+  Exploring
+}
+
+enum Source {
+  Website
+  Referral
+  WalkIn
+  Call
+  Other
+}
+
+enum Status {
+  New
+  Qualified
+  Contacted
+  Visited
+  Negotiation
+  Converted
+  Dropped
+}
