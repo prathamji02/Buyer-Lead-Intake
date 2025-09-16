@@ -1,10 +1,11 @@
-// src/app/buyers/[id]/EditForm.tsx
 'use client';
 
-import { Buyer, City, PropertyType, BHK, Purpose, Timeline, Source, Status } from '@prisma/client';
+// FIX: Removed unused imports (Purpose, Timeline, Source)
+import { Buyer, City, PropertyType, BHK, Status } from '@prisma/client';
 import { useState, useEffect } from 'react';
 import { useActionState } from 'react';
 import { updateBuyerAction } from '../actions';
+import Link from 'next/link'; // FIX: Import Link
 
 export default function EditForm({ buyer }: { buyer: Buyer }) {
   const [isEditing, setIsEditing] = useState(false);
@@ -14,10 +15,9 @@ export default function EditForm({ buyer }: { buyer: Buyer }) {
   const [propertyType, setPropertyType] = useState(buyer.propertyType);
   const showBhk = propertyType === 'Apartment' || propertyType === 'Villa';
 
-  // **THE FIX:** Add this useEffect to handle the success state
   useEffect(() => {
     if (state.success) {
-      setIsEditing(false); // Exit editing mode on successful save
+      setIsEditing(false);
     }
   }, [state]);
 
@@ -29,9 +29,10 @@ export default function EditForm({ buyer }: { buyer: Buyer }) {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold">Lead Details</h1>
         <div className="flex gap-4">
-          <a href="/buyers" className="text-indigo-600 hover:text-indigo-800 self-center">
+          {/* FIX: Use the Link component for internal navigation */}
+          <Link href="/buyers" className="text-indigo-600 hover:text-indigo-800 self-center">
             &larr; Back to List
-          </a>
+          </Link>
           {isEditing ? (
             <>
               <button type="button" onClick={() => setIsEditing(false)} className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50">
@@ -55,8 +56,8 @@ export default function EditForm({ buyer }: { buyer: Buyer }) {
         </div>
       )}
 
-      {/* The rest of your form JSX remains the same... */}
-      <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+      {/* ... The rest of your form JSX from the previous step ... */}
+       <div className="bg-white shadow overflow-hidden sm:rounded-lg">
         <div className="px-4 py-5 sm:px-6">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             {isEditing ? (

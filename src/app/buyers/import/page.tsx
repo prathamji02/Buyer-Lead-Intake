@@ -15,8 +15,20 @@ function SubmitButton() {
   );
 }
 
+type ImportError = {
+  rowNumber: number;
+  data: unknown;
+  errors: unknown;
+}
+type ActionState = {
+  success: boolean;
+  message: string;
+  errors?: ImportError[];
+  successCount?: number;
+}
+
 export default function ImportPage() {
-  const initialState = { success: false, message: '', errors: [], successCount: 0 };
+  const initialState: ActionState = { success: false, message: '', errors: [], successCount: 0 };
   const [state, formAction] = useActionState(importBuyersAction, initialState);
 
   return (
@@ -46,13 +58,15 @@ export default function ImportPage() {
 
       {state && state.message && (
         <div className="mt-6">
-          <div className={`p-4 rounded-md ${state.successCount > 0 ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+          <div className={`p-4 rounded-md ${state.successCount && state.successCount > 0 ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
             <h3 className="font-medium">{state.message}</h3>
-            {state.successCount > 0 && <p>{state.successCount} rows imported successfully.</p>}
-            {state.errors.length > 0 && <p>{state.errors.length} rows had errors.</p>}
+            {/* FIX: Add safety checks for optional properties */}
+            {state.successCount && state.successCount > 0 && <p>{state.successCount} rows imported successfully.</p>}
+            {state.errors && state.errors.length > 0 && <p>{state.errors.length} rows had errors.</p>}
           </div>
 
-          {state.errors.length > 0 && (
+          {/* FIX: Add safety checks for optional properties */}
+          {state.errors && state.errors.length > 0 && (
             <div className="mt-4">
               <h4 className="text-lg font-bold">Import Errors</h4>
               <div className="overflow-x-auto bg-white rounded-lg shadow mt-2">
@@ -65,12 +79,11 @@ export default function ImportPage() {
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
-                    {state.errors.map((err: any) => (
+                    {state.errors.map((err) => (
                       <tr key={err.rowNumber}>
                         <td className="px-4 py-2 text-sm text-gray-900">{err.rowNumber}</td>
-                        {/* The fix is in the line below: removed 'text-sm' */}
                         <td className="px-4 py-2 text-gray-500 font-mono text-xs">{JSON.stringify(err.data)}</td>
-                        <td className="px-4 py-2 text-sm text-red-600">{Object.values(err.errors).flat().join(', ')}</td>
+                        <td className="px-4 py-2 text-sm text-red-600">{Object.values(err.errors || {}).flat().join(', ')}</td>
                       </tr>
                     ))}
                   </tbody>
